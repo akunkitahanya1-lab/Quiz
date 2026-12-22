@@ -20,7 +20,7 @@
     role: null, client: null, room: null, players: [], answers: [],
     roomChannel: null, hostChannel: null, player: null, playerToken: null, hostToken: null,
     frame: null, frameRole: null, status: CONFIGURED ? (READY ? "connecting" : "offline") : "offline",
-    phaseTimer: null, phaseKey: "", heartbeatTimer: null, retryTimer: null,
+    phaseTimer: null, phaseKey: "", heartbeatTimer: null, retryTimer: null, pollTimer: null,
     refreshBusy: false, refreshPending: false, serverOffsetMs: 0,
     localFallback: !CONFIGURED, lastError: ""
   };
@@ -126,10 +126,14 @@
     return data;
   }
   function roomTopic() {
-    return session.room ? "skillup:room:" + session.room.id + ":" + session.room_channel_key : "";
+    return (session.room && session.room.room_channel_key)
+      ? "skillup:room:" + session.room.id + ":" + session.room.room_channel_key
+      : "";
   }
   function hostTopic() {
-    return session.room ? "skillup:host:" + session.room.id + ":" + session.host_channel_key : "";
+    return (session.room && session.room.host_channel_key)
+      ? "skillup:host:" + session.room.id + ":" + session.room.host_channel_key
+      : "";
   }
   function closeChannels() {
     clearTimeout(session.phaseTimer);
@@ -138,6 +142,8 @@
     session.heartbeatTimer = null;
     clearTimeout(session.retryTimer);
     session.retryTimer = null;
+    clearInterval(session.pollTimer);
+    session.pollTimer = null;
     const client = session.client;
     if (client) {
       if (session.roomChannel) client.removeChannel(session.roomChannel).catch(() => {});
@@ -155,11 +161,17 @@
       }, timeoutMs);
       channel.subscribe((status, error) => {
         if (status === "SUBSCRIBED") {
+          clearInterval(session.pollTimer);
+          session.pollTimer = null;
           setStatus("online");
           if (!settled) { settled = true; clearTimeout(timer); resolve(channel); }
           else refreshState();
         } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn("Skill.up Realtime error:", status, error);
           setStatus("offline", error?.message || "Channel Realtime terputus.");
+          if (!session.pollTimer && session.room && session.role) {
+            session.pollTimer = setInterval(() => { refreshState().catch(() => {}); }, 2000);
+          }
           if (!settled) { settled = true; clearTimeout(timer); reject(error || new Error("Channel Realtime tidak dapat diakses.")); }
           else if (session.roomChannel === channel || session.hostChannel === channel) scheduleReconnect();
         } else if (status === "CLOSED") {
@@ -612,8 +624,10 @@
     else{
       var q=snapshot.question||{q:"Menunggu soal...",opts:["Opsi 1","Opsi 2"],ans:0};
       var total=Math.max(1,Number(snapshot.question_count||1));
-      rawQuestions=Array.from({length:total},function(){return{q:"Soal belum aktif",opts:["Opsi 1","Opsi 2"],ans:0};});
-      rawQuestions[idx]={q:String(q.q||""),opts:Array.isArray(q.opts)?q.opts.slice():["Opsi 1","Opsi 2"],ans:0};
+      var optTotal=Math.max(2,Number(room.option_count||4));
+      var fallbackOpts=Array.from({length:optTotal},function(_,i){return"Opsi "+(i+1);});
+      rawQuestions=Array.from({length:total},function(){return{q:"Soal belum aktif",opts:fallbackOpts.slice(),ans:0};});
+      rawQuestions[idx]={q:String(q.q||""),opts:(Array.isArray(q.opts)&&q.opts.length>=2)?q.opts.slice():fallbackOpts.slice(),ans:0};
       if(snapshot.reveal)rawQuestions[idx].ans=Number(snapshot.reveal.correct_index||0);
     }
     if(rawQuestions.length)QUESTIONS.splice(0,QUESTIONS.length,...rawQuestions);
