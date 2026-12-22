@@ -1,0 +1,774 @@
+:root {
+  --font-pixel: 'Courier New', 'Lucida Console', 'DejaVu Sans Mono', monospace;
+  --px-ink: #141013;
+  --px-panel: #f5e6c8;
+  --px-panel-dark: #c8a97e;
+  --px-wood: #8b5a2b;
+  --px-wood-dark: #5c3a1e;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  border-radius: 0px !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow-x: hidden;
+  font-family: var(--font-pixel);
+  background: #141013;
+  color: #141013;
+}
+
+input[type="text"] {
+  user-select: text;
+  font-family: var(--font-pixel);
+}
+
+img, canvas, video, svg {
+  max-width: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+button {
+  max-width: 100%;
+  touch-action: manipulation;
+  font-family: var(--font-pixel);
+}
+
+#app-root,
+.game-container {
+  position: relative;
+  width: 100%;
+  max-width: 100vw;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: calc(var(--safe-top) + 12px);
+  padding-right: calc(var(--safe-right) + 12px);
+  padding-bottom: calc(var(--safe-bottom) + 14px);
+  padding-left: calc(var(--safe-left) + 12px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen.hidden {
+  display: none !important;
+}
+
+#screen-play {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Latar layar sub-menu dengan pola piksel solid klasik (tanpa gradient modern) */
+#screen-worlds {
+  background-color: #3888d6;
+  background-image: linear-gradient(0deg, #56a8f0 0%, #56a8f0 35%, #3888d6 35%, #3888d6 70%, #2468b8 70%, #2468b8 100%);
+}
+#screen-stages {
+  background-color: #2f8a57;
+  background-image: linear-gradient(0deg, #4db874 0%, #4db874 34%, #2f8a57 34%, #2f8a57 68%, #21663f 68%, #21663f 100%);
+}
+#screen-character {
+  background-color: #4f46a5;
+  background-image: linear-gradient(0deg, #6d64c7 0%, #6d64c7 34%, #4f46a5 34%, #4f46a5 68%, #352e7d 68%, #352e7d 100%);
+}
+#screen-settings {
+  background-color: #b46924;
+  background-image: linear-gradient(0deg, #d88a36 0%, #d88a36 34%, #b46924 34%, #b46924 68%, #854814 68%, #854814 100%);
+}
+#screen-progress {
+  background-color: #5b3a82;
+  background-image: linear-gradient(0deg, #7d58ad 0%, #7d58ad 34%, #5b3a82 34%, #5b3a82 68%, #3f2461 68%, #3f2461 100%);
+}
+#screen-about {
+  background-color: #2e7d6c;
+  background-image: linear-gradient(0deg, #47a38e 0%, #47a38e 34%, #2e7d6c 34%, #2e7d6c 68%, #1e574a 68%, #1e574a 100%);
+}
+
+/* Tipografi Retro 8-Bit (tanpa font eksternal) */
+.title-banner {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.35rem, 4.8vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 4px 4px 0 var(--px-ink), -2px -2px 0 var(--px-ink), 2px -2px 0 var(--px-ink), -2px 2px 0 var(--px-ink);
+  word-wrap: break-word;
+}
+
+.title-section {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.05rem, 3.2vw, 1.85rem);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--px-ink);
+}
+
+/* Panel & Kartu Retro 8-Bit */
+.pixel-panel {
+  background: var(--px-panel);
+  border: 4px solid var(--px-ink);
+  box-shadow: 6px 6px 0 var(--px-ink), inset -4px -4px 0 var(--px-panel-dark), inset 4px 4px 0 #fff7e6;
+}
+
+.pixel-panel-wood {
+  background: #f5e2ba;
+  border: 5px solid var(--px-ink);
+  box-shadow: 8px 8px 0 var(--px-ink), inset 0 0 0 4px var(--px-wood), inset 0 0 0 8px #c89b5b;
+}
+
+.pixel-chip {
+  border: 3px solid var(--px-ink);
+  box-shadow: 3px 3px 0 var(--px-ink);
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+/* Tombol Retro 8-Bit Tegas */
+.pixel-btn {
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 4px solid var(--px-ink);
+  box-shadow: 4px 4px 0 var(--px-ink), inset -3px -3px 0 rgba(0, 0, 0, 0.25), inset 3px 3px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.25s steps(3), box-shadow 0.25s steps(3), filter 0.2s ease;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--px-ink), inset -3px -3px 0 rgba(0, 0, 0, 0.25), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+.pixel-btn:active:not(:disabled),
+.pixel-btn.is-pressed {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--px-ink), inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pixel-btn:disabled {
+  background: #94a3b8 !important;
+  color: #334155 !important;
+  cursor: not-allowed;
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+
+/* HUD Safe Area & Responsive */
+#hud-bar {
+  padding-top: calc(var(--safe-top) + 8px);
+  padding-right: calc(var(--safe-right) + 8px);
+  padding-left: calc(var(--safe-left) + 8px);
+  max-width: 100vw;
+}
+
+/* Kontrol Sentuh Android Retro Kotak Pixel (tanpa blur / tanpa glassmorphism) */
+#touch-controls.hidden { display: none !important; }
+#touch-controls {
+  bottom: calc(var(--safe-bottom) + 12px);
+  left: calc(var(--safe-left) + 12px);
+  right: calc(var(--safe-right) + 12px);
+  pointer-events: none;
+}
+
+.touch-btn {
+  width: clamp(54px, 14vw, 68px);
+  height: clamp(54px, 14vw, 68px);
+  border: 4px solid var(--px-ink);
+  box-shadow: 4px 4px 0 var(--px-ink);
+  background: #334155;
+  color: #ffffff;
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: clamp(10px, 2.5vw, 13px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  opacity: 0.88;
+}
+
+.touch-btn.touch-interact {
+  width: clamp(72px, 18vw, 94px);
+  background: #eab308;
+  color: #141013;
+}
+
+.touch-btn.is-pressed {
+  background: #fbbf24;
+  color: #141013;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--px-ink);
+}
+
+/* Papan Pertanyaan Responsive (max 90vw, max 85dvh, tombol submit selalu terlihat) */
+#question-card {
+  width: 100%;
+  max-width: min(90vw, 620px);
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#q-scroll-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+#q-text {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.95rem, 2.6vw, 1.18rem);
+  font-weight: 900;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.q-opt-btn {
+  font-family: var(--font-pixel);
+  font-weight: 800;
+  border: 3px solid var(--px-ink);
+  box-shadow: 3px 3px 0 var(--px-ink);
+  transition: background-color 0.2s steps(2), transform 0.2s steps(2);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-size: clamp(0.82rem, 2.3vw, 0.96rem);
+}
+
+.q-opt-btn:hover:not(:disabled) {
+  background: #fef08a;
+  transform: translate(-1px, -1px);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: min(90vw, 460px);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+.adventure-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.world-card {
+  border: 4px solid var(--px-ink);
+  box-shadow: 5px 5px 0 var(--px-ink);
+  background: #fef3c7;
+  transition: transform 0.35s steps(4), filter 0.2s ease;
+  word-wrap: break-word;
+}
+
+.world-card:hover {
+  transform: translate(-2px, -2px);
+  filter: brightness(1.04);
+}
+
+.border-3 {
+  border-width: 3px;
+}
+
+#rotate-warning {
+  display: none;
+}
+
+
+
+@media (min-width: 1600px) {
+  #hud-bar {
+    max-width: 1440px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+
+/* === RETRO 8-BIT VIRTUAL GAMEPAD === */
+#touch-controls.hidden { display: none !important; }
+#touch-controls {
+  position: fixed;
+  bottom: calc(var(--safe-bottom) + 12px);
+  left: calc(var(--safe-left) + 12px);
+  right: calc(var(--safe-right) + 12px);
+  z-index: 45;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.dpad-wrap {
+  position: relative;
+  width: clamp(114px, 30vw, 138px);
+  height: clamp(114px, 30vw, 138px);
+  pointer-events: auto;
+}
+
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+.dpad-arm {
+  background: #334155;
+  border: 3px solid #141013;
+  box-shadow: inset 2px 2px 0 #64748b, inset -2px -2px 0 #1e293b, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.dpad-arm.is-pressed {
+  background: #64748b;
+  box-shadow: inset 2px 2px 0 #1e293b;
+  transform: translate(1px, 1px);
+}
+
+.dpad-center {
+  background: #1e293b;
+  border: 3px solid #141013;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dpad-center-dot {
+  width: 40%;
+  height: 40%;
+  background: #0f172a;
+  border: 2px solid #475569;
+}
+
+.dpad-arrow {
+  width: 0;
+  height: 0;
+}
+.dpad-arrow-up {
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 10px solid #f8fafc;
+}
+.dpad-arrow-down {
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid #f8fafc;
+}
+.dpad-arrow-left {
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-right: 10px solid #f8fafc;
+}
+.dpad-arrow-right {
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 10px solid #f8fafc;
+}
+
+.abxy-cluster {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(14px, 4vw, 22px);
+  pointer-events: auto;
+  padding-bottom: 6px;
+}
+
+.pad-action-btn {
+  width: clamp(56px, 15vw, 72px);
+  height: clamp(56px, 15vw, 72px);
+  border: 4px solid #141013;
+  box-shadow: 4px 4px 0 #141013, inset 3px 3px 0 rgba(255, 255, 255, 0.45), inset -3px -3px 0 rgba(0, 0, 0, 0.25);
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.pad-btn-x {
+  background: #2563eb;
+  color: #ffffff;
+  transform: translateY(-20px);
+}
+
+.pad-btn-y {
+  background: #facc15;
+  color: #141013;
+}
+
+.pad-action-btn.is-pressed {
+  filter: brightness(1.12);
+  box-shadow: 1px 1px 0 #141013, inset 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+.pad-btn-x.is-pressed {
+  transform: translateY(-17px) translateX(2px);
+}
+.pad-btn-y.is-pressed {
+  transform: translate(2px, 3px);
+}
+
+/* HUD Konsol Retro Kompak */
+.hud-box {
+  background: #141013;
+  border: 3px solid #fef3c7;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-weight: 900;
+  font-size: clamp(11px, 2.2vw, 13px);
+}
+
+.hud-box-stage {
+  background: #1e293b;
+  border: 3px solid #141013;
+  box-shadow: 3px 3px 0 #141013, inset 2px 2px 0 #475569;
+  color: #fde047;
+  padding: 4px 9px;
+  font-size: clamp(10px, 2.1vw, 12px);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.hud-btn-mini {
+  background: #e2e8f0;
+  color: #141013;
+  border: 3px solid #141013;
+  box-shadow: 2px 2px 0 #141013;
+  padding: 4px 7px;
+  font-size: clamp(10px, 2vw, 11px);
+  font-weight: 900;
+  cursor: pointer;
+}
+.hud-btn-mini:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 #141013;
+}
+
+.flying-star {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  width: 22px;
+  height: 22px;
+}
+
+@keyframes flash-red {
+  0%, 100% { background: #141013; }
+  50% { background: #b91c1c; }
+}
+.hud-flash-wrong {
+  animation: flash-red 0.35s steps(2) 2;
+}
+@keyframes flash-green {
+  0%, 100% { background: #141013; }
+  50% { background: #15803d; }
+}
+.hud-flash-correct {
+  animation: flash-green 0.35s steps(2) 2;
+}
+
+
+/* === DUAL TYPOGRAPHY: RETRO 8-BIT PIXEL (GAMEPLAY) vs POPPINS (QUESTION BOARD) === */
+:root {
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+  --font-question: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+}
+
+body, button, .pixel-btn, .hud-box, .hud-box-stage, .hud-btn-mini, .title-banner, .title-section, #rotate-warning {
+  font-family: var(--font-pixel);
+}
+
+/* KHUSUS PAPAN PERTANYAAN: Tipografi Poppins (Tetap berbingkai retro 8-bit!) */
+#question-card,
+#question-card h3,
+#question-card button,
+#question-card input,
+#question-card span,
+#question-card div,
+#q-header-badge,
+#q-ready-badge,
+#q-text,
+#q-feedback,
+.q-opt-btn,
+#q-submit-btn,
+#q-continue-btn {
+  font-family: var(--font-question) !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+}
+
+#q-header-badge,
+#q-ready-badge,
+#q-submit-btn,
+#q-continue-btn {
+  font-weight: 700 !important;
+}
+
+#q-text {
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  font-size: clamp(1rem, 2.5vw, 1.25rem) !important;
+}
+
+.q-opt-btn {
+  font-weight: 600 !important;
+  font-size: clamp(0.9rem, 2.3vw, 1.05rem) !important;
+}
+
+#q-feedback {
+  font-weight: 400 !important;
+  line-height: 1.45 !important;
+}
+
+#q-feedback .font-black {
+  font-weight: 700 !important;
+}
+
+/* Animasi rotasi ponsel pixel 90 derajat lambat */
+@keyframes pixel-rotate-phone {
+  0%, 15% { transform: rotate(0deg); }
+  45%, 70% { transform: rotate(-90deg); }
+  90%, 100% { transform: rotate(0deg); }
+}
+
+.rotate-phone-anim {
+  display: inline-block;
+  animation: pixel-rotate-phone 2.8s ease-in-out infinite;
+}
+
+#rotate-warning {
+  display: none;
+}
+
+#rotate-warning.is-portrait-locked {
+  display: flex !important;
+}
+
+
+/* === GLOBAL UI REFINEMENT: SPACING SCALE, TYPOGRAPHY ALIGNMENT & BOUNDARY SAFETY === */
+:root {
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+}
+
+/* Mencegah teks keluar container secara struktural */
+h1, h2, h3, p, span, div, button, label {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  min-width: 0;
+}
+
+/* Main Menu: seimbang di semua tinggi layar (tidak pernah terpotong di atas) */
+#screen-menu {
+  justify-content: safe center;
+  align-items: center;
+  padding-top: calc(var(--safe-top) + var(--sp-4));
+  padding-bottom: calc(var(--safe-bottom) + var(--sp-4));
+  padding-left: calc(var(--safe-left) + var(--sp-4));
+  padding-right: calc(var(--safe-right) + var(--sp-4));
+}
+
+#screen-menu > div {
+  width: 100%;
+  max-width: min(92vw, 540px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vh, 14px);
+}
+
+#screen-menu .title-banner {
+  font-size: clamp(1.05rem, min(4.2vw, 5.4vh), 2.3rem) !important;
+  line-height: 1.38 !important;
+  letter-spacing: 0.04em !important;
+  text-align: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 2px 4px;
+}
+
+#screen-menu .menu-subtitle {
+  font-size: clamp(0.6rem, min(1.8vw, 2vh), 0.78rem) !important;
+  line-height: 1.4 !important;
+  padding: 6px 12px !important;
+  margin: 0 !important;
+  max-width: 100%;
+}
+
+#screen-menu .menu-badges span {
+  font-size: clamp(0.55rem, 1.6vw, 0.72rem) !important;
+  padding: 5px 10px !important;
+  line-height: 1.2 !important;
+}
+
+#screen-menu .pixel-btn {
+  width: 100%;
+  padding-top: clamp(8px, 1.6vh, 14px);
+  padding-bottom: clamp(8px, 1.6vh, 14px);
+  padding-left: var(--sp-3);
+  padding-right: var(--sp-3);
+  font-size: clamp(0.68rem, min(2vw, 2.2vh), 0.92rem) !important;
+  line-height: 1.25 !important;
+}
+
+#btn-play {
+  font-size: clamp(0.82rem, min(2.4vw, 2.6vh), 1.15rem) !important;
+  padding-top: clamp(10px, 2vh, 16px) !important;
+  padding-bottom: clamp(10px, 2vh, 16px) !important;
+}
+
+/* Section headings (Materi, Stage, Character, Settings, Progress, About) */
+.title-section {
+  font-size: clamp(0.88rem, 2.8vw, 1.55rem) !important;
+  line-height: 1.32 !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Worlds / Materi Cards: rapi & konsisten */
+.world-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-4) !important;
+  gap: var(--sp-2);
+}
+.world-card h3 {
+  font-size: clamp(0.76rem, 2vw, 0.95rem) !important;
+  line-height: 1.35 !important;
+}
+.world-card p {
+  font-size: clamp(0.62rem, 1.6vw, 0.74rem) !important;
+  line-height: 1.55 !important;
+}
+
+/* Stage Nodes: teks tidak keluar kotak */
+.stage-node {
+  padding: 2px !important;
+  line-height: 1.15 !important;
+}
+.stage-node span:first-child {
+  font-size: 0.78rem !important;
+}
+.stage-node span:last-child {
+  font-size: 0.44rem !important;
+  letter-spacing: 0 !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Settings & Progress panels: konsisten dan wrap bersih */
+#screen-settings .pixel-panel {
+  padding: clamp(16px, 3vw, 24px) !important;
+  font-size: clamp(0.64rem, 1.7vw, 0.78rem) !important;
+}
+#screen-settings label,
+#screen-settings select {
+  font-size: clamp(0.62rem, 1.6vw, 0.75rem) !important;
+  line-height: 1.45 !important;
+}
+#screen-progress .pixel-panel {
+  padding: var(--sp-3) !important;
+}
+
+/* HUD kompak & rapi di semua resolusi */
+#hud-bar {
+  gap: 6px !important;
+}
+.hud-box, .hud-box-stage, .hud-btn-mini {
+  font-size: clamp(9px, 1.7vw, 11px) !important;
+  line-height: 1.2 !important;
+  padding: 4px 7px !important;
+}
+
+/* Question Board (Poppins): nyaman & terstruktur */
+#question-card {
+  padding: clamp(14px, 3vw, 24px) !important;
+  gap: var(--sp-2);
+}
+#q-header-badge, #q-ready-badge {
+  font-size: clamp(0.68rem, 1.9vw, 0.82rem) !important;
+  padding: 4px 10px !important;
+}
+#q-input-area .grid {
+  gap: var(--sp-3) !important;
+}
+#q-submit-btn, #q-continue-btn {
+  padding: 10px 18px !important;
+  font-size: clamp(0.8rem, 2.2vw, 0.96rem) !important;
+}
+
+/* Layar landscape sangat pendek (mis. HP kecil 640x360) */
+@media (max-height: 480px) {
+  #screen-menu > div {
+    gap: 6px;
+  }
+  #screen-menu .title-banner {
+    font-size: clamp(0.95rem, 4.8vh, 1.35rem) !important;
+    line-height: 1.25 !important;
+  }
+  #screen-menu .menu-btn-stack {
+    gap: 6px !important;
+    margin-top: 4px !important;
+  }
+}
